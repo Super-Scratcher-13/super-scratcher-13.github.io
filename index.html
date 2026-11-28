@@ -61,10 +61,10 @@
     font-weight: 700;
     cursor: pointer;
     user-select: none;
-    transition: transform 0.15s ease, border-color 0.2s ease, background 0.25s ease;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.25s ease, box-shadow 0.2s ease;
   }
-  .theme-toggle:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .theme-toggle:active { transform: scale(0.95); }
+  .theme-toggle:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 140, 26, 0.25); }
+  .theme-toggle:active { transform: scale(0.92); }
   .theme-toggle .light-label { display: none; }
   #dark-switch:checked ~ .page .theme-toggle .dark-label { display: none; }
   #dark-switch:checked ~ .page .theme-toggle .light-label { display: inline; }
@@ -77,39 +77,95 @@
   .btn, .btn-alt, .play {
     position: relative;
     overflow: hidden;
-    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, box-shadow 0.2s ease;
   }
+  .btn::before, .btn-alt::before, .play::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-25deg);
+    transition: left 0.45s ease;
+  }
+  .btn:hover::before, .btn-alt:hover::before, .play:hover::before { left: 140%; }
+
   .btn { display: inline-block; background: var(--accent); color: #fff; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid var(--accent); }
-  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 140, 26, 0.35); }
-  .btn:active { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(255, 140, 26, 0.25); }
+  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 20px rgba(255, 140, 26, 0.4); }
+  .btn:active { transform: scale(0.93); }
 
   .btn-alt { display: inline-block; background: var(--card-bg); color: var(--accent-text); padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid var(--accent); }
-  .btn-alt:hover { background: var(--soft-bg); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 140, 26, 0.25); }
-  .btn-alt:active { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(255, 140, 26, 0.2); }
+  .btn-alt:hover { background: var(--soft-bg); transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 20px rgba(255, 140, 26, 0.28); }
+  .btn-alt:active { transform: scale(0.93); }
 
   main { max-width: 940px; margin: 2rem auto; padding: 0 1.5rem; }
   .card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 1.8rem; margin-bottom: 2rem; transition: background 0.25s ease, border-color 0.25s ease; }
   h2 { font-size: 1.5rem; margin-bottom: 1rem; border-left: 5px solid var(--accent); padding-left: 0.75rem; }
+
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
-  .stat { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 0.9rem; text-align: center; transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease; }
-  .stat:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .stat { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 0.9rem; text-align: center; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.2s ease; }
+  .stat:hover { transform: translateY(-4px) scale(1.03); border-color: var(--accent); box-shadow: 0 6px 16px rgba(255, 140, 26, 0.2); }
   .stat strong { display: block; font-size: 1.5rem; color: var(--accent-text); }
 
-  .featured-banner { background: var(--banner-bg); border: 2px solid var(--accent); border-radius: 16px; padding: 1.2rem 1.8rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; transition: background 0.25s ease; }
+  .featured-banner { background: var(--banner-bg); border: 2px solid var(--accent); border-radius: 16px; padding: 1.2rem 1.8rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease; }
+  .featured-banner:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 140, 26, 0.22); }
   .featured-date { font-weight: 700; color: var(--banner-date); font-size: 1.05rem; }
   .featured-tag { background: var(--accent); color: #fff; font-weight: 800; font-size: 1.05rem; padding: 0.4rem 1rem; border-radius: 999px; letter-spacing: 0.5px; }
 
   .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.4rem; margin-top: 1.2rem; }
-  .game { background: var(--soft-bg); border: 2px solid var(--card-border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease; }
-  .game:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 22px rgba(255, 140, 26, 0.22); }
-  .thumb-box { display: flex; align-items: center; justify-content: center; background: #fff; border-bottom: 2px solid var(--card-border); aspect-ratio: 4 / 3; text-decoration: none; }
-  .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+  .game { background: var(--soft-bg); border: 2px solid var(--card-border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background 0.25s ease, border-color 0.25s ease; }
+  .game:hover { transform: translateY(-6px) scale(1.015); border-color: var(--accent); box-shadow: 0 12px 24px rgba(255, 140, 26, 0.28); }
+  .thumb-box { display: flex; align-items: center; justify-content: center; background: #fff; border-bottom: 2px solid var(--card-border); aspect-ratio: 4 / 3; text-decoration: none; overflow: hidden; }
+  .thumb-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+  .game:hover .thumb-box img { transform: scale(1.05); }
   .game-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.8rem; }
   .play { display: block; text-align: center; background: var(--accent); color: #fff; padding: 0.6rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
-  .play:hover { background: var(--accent-hover); }
-  .play:active { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(255, 140, 26, 0.25); }
+  .play:hover { background: var(--accent-hover); box-shadow: 0 6px 14px rgba(255, 140, 26, 0.35); }
+  .play:active { transform: scale(0.93); }
 
   footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--card-border); background: var(--card-bg); transition: background 0.25s ease, border-color 0.25s ease; }
+
+  /* Mouse Trail & Click Burst Particles (Runs on GitHub Pages!) */
+  .trail-dot, .click-particle, .click-ring {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  .trail-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff8c1a;
+    animation: trailFade 0.55s ease-out forwards;
+  }
+  .click-ring {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid #ff8c1a;
+    animation: ringExpand 0.5s ease-out forwards;
+  }
+  .click-particle {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: particlePop 0.55s ease-out forwards;
+  }
+  @keyframes trailFade {
+    0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
+  }
+  @keyframes ringExpand {
+    0% { width: 10px; height: 10px; opacity: 0.9; }
+    100% { width: 54px; height: 54px; opacity: 0; }
+  }
+  @keyframes particlePop {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+  }
 </style>
 </head>
 <body>
@@ -152,39 +208,51 @@
       <div class="games">
         <div class="game">
           <a href="//scratch.mit.edu/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-            <img src="1388867402_144x108.png" alt="GridWord">
-          </a>
-          <div class="game-body">
-            <h3>GridWord - Daily Word Puzzle Game</h3>
-            <a href="//scratch.mit.edu/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
-          </div>
-        </div>
+Use code with caution.
+GridWord - Daily Word Puzzle Game
+Open on Scratch →
 
-        <div class="game">
-          <a href="//scratch.mit.edu/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-            <img src="1378589154_144x108.png" alt="Squares">
-          </a>
-          <div class="game-body">
-            <h3>Squares</h3>
-            <a href="//scratch.mit.edu/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
-          </div>
-        </div>
+Squares
+Open on Scratch →
 
-        <div class="game">
-          <a href="//scratch.mit.edu/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-            <img src="1366357023_144x108.png" alt="Boxed In">
-          </a>
-          <div class="game-body">
-            <h3>Boxed In!</h3>
-            <a href="//scratch.mit.edu/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+Boxed In!
+Open on Scratch →
 
-  <footer>&copy; 2026 -SuperScratcher13- &bull; Official Website</footer>
-</div>
 
-</body>
-</html>
+
+© 2026 -SuperScratcher13- • Official Website
+var colors = ['#ff8c1a', '#ffb84d', '#e67300', '#ffd6ad'];
+var lastTrail = 0;
+document.addEventListener('mousemove', function(e) {
+var now = Date.now();
+if (now - lastTrail < 22) return;
+lastTrail = now;
+var dot = document.createElement('span');
+dot.className = 'trail-dot';
+dot.style.left = e.clientX + 'px';
+dot.style.top = e.clientY + 'px';
+dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+document.body.appendChild(dot);
+setTimeout(function() { dot.remove(); }, 550);
+});
+document.addEventListener('click', function(e) {
+var ring = document.createElement('span');
+ring.className = 'click-ring';
+ring.style.left = e.clientX + 'px';
+ring.style.top = e.clientY + 'px';
+document.body.appendChild(ring);
+setTimeout(function() { ring.remove(); }, 500);
+for (var i = 0; i < 8; i++) {
+var p = document.createElement('span');
+p.className = 'click-particle';
+var angle = (Math.PI * 2 * i) / 8;
+var dist = 26 + Math.random() * 14;
+p.style.left = e.clientX + 'px';
+p.style.top = e.clientY + 'px';
+p.style.background = colors[i % colors.length];
+p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+document.body.appendChild(p);
+setTimeout(function() { p.remove(); }, 550);
+}
+});
