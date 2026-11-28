@@ -6,16 +6,18 @@
 <title>SuperScratcher13 | Official Website</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-  body { background: #fffaf5; color: #1f2937; line-height: 1.6; }
+  body { background: #fffaf5; color: #1f2937; line-height: 1.6; overflow-x: hidden; }
   header { background: linear-gradient(135deg, #fff 0%, #fff0e0 100%); border-bottom: 3px solid #ff8c1a; padding: 3rem 1.5rem; text-align: center; }
   h1 { font-size: 2.4rem; margin-bottom: 0.4rem; }
   h1 span { color: #ff8c1a; }
   .tagline { font-size: 1.15rem; color: #4b5563; font-weight: 600; margin-bottom: 1.4rem; }
   .header-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; }
-  .btn { display: inline-block; background: #ff8c1a; color: #fff; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid #ff8c1a; }
-  .btn:hover { background: #e67300; border-color: #e67300; }
-  .btn-alt { display: inline-block; background: #fff; color: #e67300; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid #ff8c1a; }
-  .btn-alt:hover { background: #fff0e0; }
+  .btn { display: inline-block; background: #ff8c1a; color: #fff; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid #ff8c1a; transition: transform 0.15s ease, background 0.15s ease; }
+  .btn:hover { background: #e67300; border-color: #e67300; transform: translateY(-2px); }
+  .btn:active { transform: scale(0.96); }
+  .btn-alt { display: inline-block; background: #fff; color: #e67300; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid #ff8c1a; transition: transform 0.15s ease, background 0.15s ease; }
+  .btn-alt:hover { background: #fff0e0; transform: translateY(-2px); }
+  .btn-alt:active { transform: scale(0.96); }
   main { max-width: 940px; margin: 2rem auto; padding: 0 1.5rem; }
   .card { background: #fff; border: 2px solid #ffd6ad; border-radius: 16px; padding: 1.8rem; margin-bottom: 2rem; }
   h2 { font-size: 1.5rem; margin-bottom: 1rem; border-left: 5px solid #ff8c1a; padding-left: 0.75rem; }
@@ -26,13 +28,55 @@
   .featured-date { font-weight: 700; color: #9a3412; font-size: 1.05rem; }
   .featured-tag { background: #ff8c1a; color: #fff; font-weight: 800; font-size: 1.05rem; padding: 0.4rem 1rem; border-radius: 999px; letter-spacing: 0.5px; }
   .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.4rem; margin-top: 1.2rem; }
-  .game { background: #fff0e0; border: 2px solid #ffd6ad; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+  .game { background: #fff0e0; border: 2px solid #ffd6ad; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .game:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(255, 140, 26, 0.15); }
   .thumb-box { display: flex; align-items: center; justify-content: center; background: #fff; border-bottom: 2px solid #ffd6ad; aspect-ratio: 4 / 3; text-decoration: none; }
   .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
   .game-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.8rem; }
-  .play { display: block; text-align: center; background: #ff8c1a; color: #fff; padding: 0.6rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
+  .play { display: block; text-align: center; background: #ff8c1a; color: #fff; padding: 0.6rem; border-radius: 8px; text-decoration: none; font-weight: 700; transition: background 0.15s ease, transform 0.15s ease; }
   .play:hover { background: #e67300; }
+  .play:active { transform: scale(0.97); }
   footer { text-align: center; padding: 1.5rem; color: #4b5563; font-size: 0.9rem; border-top: 1px solid #ffd6ad; background: #fff; }
+
+  /* Mouse Trail & Click Burst Particles */
+  .trail-dot, .click-particle, .click-ring {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  .trail-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff8c1a;
+    animation: trailFade 0.55s ease-out forwards;
+  }
+  .click-ring {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid #ff8c1a;
+    animation: ringExpand 0.5s ease-out forwards;
+  }
+  .click-particle {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: particlePop 0.55s ease-out forwards;
+  }
+  @keyframes trailFade {
+    0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
+  }
+  @keyframes ringExpand {
+    0% { width: 10px; height: 10px; opacity: 0.9; }
+    100% { width: 54px; height: 54px; opacity: 0; }
+  }
+  @keyframes particlePop {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+  }
 </style>
 </head>
 <body>
@@ -100,6 +144,50 @@
 </main>
 
 <footer>&copy; 2026 -SuperScratcher13- &bull; Official Website</footer>
+
+<script>
+  const colors = ['#ff8c1a', '#ffb84d', '#e67300', '#ffd6ad'];
+  let lastTrail = 0;
+
+  // Smooth glowing mouse trail
+  document.addEventListener('mousemove', (e) => {
+    const now = Date.now();
+    if (now - lastTrail < 22) return;
+    lastTrail = now;
+
+    const dot = document.createElement('span');
+    dot.className = 'trail-dot';
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+    dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 550);
+  });
+
+  // Ring + confetti burst on click
+  document.addEventListener('click', (e) => {
+    const ring = document.createElement('span');
+    ring.className = 'click-ring';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 500);
+
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement('span');
+      p.className = 'click-particle';
+      const angle = (Math.PI * 2 * i) / 8;
+      const dist = 26 + Math.random() * 14;
+      p.style.left = e.clientX + 'px';
+      p.style.top = e.clientY + 'px';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 550);
+    }
+  });
+</script>
 
 </body>
 </html>
