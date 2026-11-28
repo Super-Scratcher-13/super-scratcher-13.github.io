@@ -48,10 +48,10 @@
     <h2>About Me</h2>
     <p>Hi! I'm <strong>-SuperScratcher13-</strong>. This is my official website.</p>
     <div class="stats">
-      <div class="stat"><strong>208K</strong>Views</div>
-      <div class="stat"><strong>5.2K</strong>Loves</div>
-      <div class="stat"><strong>4.3K</strong>Favourites</div>
-      <div class="stat"><strong>570</strong>Followers</div>
+      <div class="stat"><strong id="stat-views">208K</strong>Views</div>
+      <div class="stat"><strong id="stat-loves">5.2K</strong>Loves</div>
+      <div class="stat"><strong id="stat-favorites">4.3K</strong>Favourites</div>
+      <div class="stat"><strong id="stat-followers">570</strong>Followers</div>
     </div>
   </section>
 
@@ -98,6 +98,58 @@
   document.querySelectorAll('a[data-p]').forEach(function(a) {
     a.href = host + a.getAttribute('data-p');
   });
+
+  const USERNAME = '-SuperScratcher13-';
+  const PROXY = 'https://turbowarp.org';
+
+  function formatStat(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return num.toString();
+  }
+
+  async function updateStats() {
+    try {
+      let views = 0, loves = 0, favorites = 0, offset = 0;
+      while (true) {
+        const res = await fetch(`${PROXY}/users/${USERNAME}/projects?limit=40&offset=${offset}`);
+        if (!res.ok) break;
+        const projects = await res.json();
+        for (const p of projects) {
+          views += p.stats.views || 0;
+          loves += p.stats.loves || 0;
+          favorites += p.stats.favorites || 0;
+        }
+        if (projects.length < 40) break;
+        offset += 40;
+      }
+
+      if (views > 0) {
+        document.getElementById('stat-views').textContent = formatStat(views);
+        document.getElementById('stat-loves').textContent = formatStat(loves);
+        document.getElementById('stat-favorites').textContent = formatStat(favorites);
+      }
+
+      let followers = 0, fOffset = 0;
+      while (true) {
+        const res = await fetch(`${PROXY}/users/${USERNAME}/followers?limit=40&offset=${fOffset}`);
+        if (!res.ok) break;
+        const list = await res.json();
+        followers += list.length;
+        if (list.length < 40) break;
+        fOffset += 40;
+      }
+
+      if (followers > 0) {
+        document.getElementById('stat-followers').textContent = formatStat(followers);
+      }
+    } catch (err) {
+      console.error('Could not load live Scratch stats:', err);
+    }
+  }
+
+  updateStats();
+  setInterval(updateStats, 60000);
 </script>
 
 </body>
