@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SuperScratcher13 | Official Website</title>
 <style>
-  :root {
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+  #dark-switch { display: none; }
+
+  .page {
     --bg: #fffaf5;
     --text: #1f2937;
     --muted: #4b5563;
@@ -18,9 +22,16 @@
     --accent-text: #e67300;
     --banner-bg: linear-gradient(135deg, #fff0e0 0%, #ffe0bd 100%);
     --banner-date: #9a3412;
+
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: background 0.25s ease, color 0.25s ease;
   }
 
-  body.dark {
+  #dark-switch:checked ~ .page {
     --bg: #111827;
     --text: #f3f4f6;
     --muted: #9ca3af;
@@ -35,10 +46,8 @@
     --banner-date: #fdba74;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-  body { background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; transition: background 0.25s ease, color 0.25s ease; }
   header { position: relative; background: var(--header-bg); border-bottom: 3px solid var(--accent); padding: 3.5rem 1.5rem 3rem; text-align: center; transition: background 0.25s ease; }
-  
+
   .theme-toggle {
     position: absolute;
     top: 1rem;
@@ -51,204 +60,131 @@
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    user-select: none;
     transition: transform 0.15s ease, border-color 0.2s ease, background 0.25s ease;
   }
   .theme-toggle:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .theme-toggle:active { transform: scale(0.96); }
+  .theme-toggle:active { transform: scale(0.95); }
+  .theme-toggle .light-label { display: none; }
+  #dark-switch:checked ~ .page .theme-toggle .dark-label { display: none; }
+  #dark-switch:checked ~ .page .theme-toggle .light-label { display: inline; }
 
   h1 { font-size: 2.4rem; margin-bottom: 0.4rem; }
   h1 span { color: var(--accent); }
   .tagline { font-size: 1.15rem; color: var(--muted); font-weight: 600; margin-bottom: 1.4rem; }
   .header-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; }
-  .btn { display: inline-block; background: var(--accent); color: #fff; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid var(--accent); transition: transform 0.15s ease, background 0.15s ease; }
-  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-2px); }
-  .btn:active { transform: scale(0.96); }
-  .btn-alt { display: inline-block; background: var(--card-bg); color: var(--accent-text); padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid var(--accent); transition: transform 0.15s ease, background 0.15s ease; }
-  .btn-alt:hover { background: var(--soft-bg); transform: translateY(-2px); }
-  .btn-alt:active { transform: scale(0.96); }
+
+  .btn, .btn-alt, .play {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+  }
+  .btn { display: inline-block; background: var(--accent); color: #fff; padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid var(--accent); }
+  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 140, 26, 0.35); }
+  .btn:active { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(255, 140, 26, 0.25); }
+
+  .btn-alt { display: inline-block; background: var(--card-bg); color: var(--accent-text); padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 700; border: 2px solid var(--accent); }
+  .btn-alt:hover { background: var(--soft-bg); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 140, 26, 0.25); }
+  .btn-alt:active { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(255, 140, 26, 0.2); }
+
   main { max-width: 940px; margin: 2rem auto; padding: 0 1.5rem; }
   .card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 1.8rem; margin-bottom: 2rem; transition: background 0.25s ease, border-color 0.25s ease; }
   h2 { font-size: 1.5rem; margin-bottom: 1rem; border-left: 5px solid var(--accent); padding-left: 0.75rem; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
-  .stat { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 0.9rem; text-align: center; transition: background 0.25s ease, border-color 0.25s ease; }
+  .stat { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 0.9rem; text-align: center; transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease; }
+  .stat:hover { transform: translateY(-3px); border-color: var(--accent); }
   .stat strong { display: block; font-size: 1.5rem; color: var(--accent-text); }
+
   .featured-banner { background: var(--banner-bg); border: 2px solid var(--accent); border-radius: 16px; padding: 1.2rem 1.8rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; transition: background 0.25s ease; }
   .featured-date { font-weight: 700; color: var(--banner-date); font-size: 1.05rem; }
   .featured-tag { background: var(--accent); color: #fff; font-weight: 800; font-size: 1.05rem; padding: 0.4rem 1rem; border-radius: 999px; letter-spacing: 0.5px; }
+
   .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.4rem; margin-top: 1.2rem; }
   .game { background: var(--soft-bg); border: 2px solid var(--card-border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease; }
-  .game:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(255, 140, 26, 0.18); }
+  .game:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 22px rgba(255, 140, 26, 0.22); }
   .thumb-box { display: flex; align-items: center; justify-content: center; background: #fff; border-bottom: 2px solid var(--card-border); aspect-ratio: 4 / 3; text-decoration: none; }
   .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
   .game-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.8rem; }
-  .play { display: block; text-align: center; background: var(--accent); color: #fff; padding: 0.6rem; border-radius: 8px; text-decoration: none; font-weight: 700; transition: background 0.15s ease, transform 0.15s ease; }
+  .play { display: block; text-align: center; background: var(--accent); color: #fff; padding: 0.6rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
   .play:hover { background: var(--accent-hover); }
-  .play:active { transform: scale(0.97); }
-  footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--card-border); background: var(--card-bg); transition: background 0.25s ease, border-color 0.25s ease; }
+  .play:active { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(255, 140, 26, 0.25); }
 
-  /* Mouse Trail & Click Burst Particles */
-  .trail-dot, .click-particle, .click-ring {
-    position: fixed;
-    pointer-events: none;
-    z-index: 9999;
-    transform: translate(-50%, -50%);
-  }
-  .trail-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #ff8c1a;
-    animation: trailFade 0.55s ease-out forwards;
-  }
-  .click-ring {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 3px solid #ff8c1a;
-    animation: ringExpand 0.5s ease-out forwards;
-  }
-  .click-particle {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    animation: particlePop 0.55s ease-out forwards;
-  }
-  @keyframes trailFade {
-    0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
-  }
-  @keyframes ringExpand {
-    0% { width: 10px; height: 10px; opacity: 0.9; }
-    100% { width: 54px; height: 54px; opacity: 0; }
-  }
-  @keyframes particlePop {
-    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
-  }
+  footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--card-border); background: var(--card-bg); transition: background 0.25s ease, border-color 0.25s ease; }
 </style>
 </head>
 <body>
 
-<header>
-  <button class="theme-toggle" id="theme-btn" aria-label="Toggle dark mode">🌙 Dark Mode</button>
-  <h1><span>SuperScratcher13</span> | Official Website</h1>
-  <p class="tagline">Scratch coder &amp; Game Maker</p>
-  <div class="header-btns">
-    <a href="#" data-p="/users/-SuperScratcher13-/" target="_blank" rel="noopener noreferrer" class="btn">Follow -SuperScratcher13- on Scratch</a>
-    <a href="#" data-p="/users/-SuperScratcher14-/" target="_blank" rel="noopener noreferrer" class="btn-alt">View Aesthetic Account: -SuperScratcher14-</a>
-  </div>
-</header>
+<input type="checkbox" id="dark-switch">
 
-<main>
-  <section class="card">
-    <h2>About Me</h2>
-    <p>Hi! I'm <strong>-SuperScratcher13-</strong>. This is my official website.</p>
-    <div class="stats">
-      <div class="stat"><strong>208K</strong>Views</div>
-      <div class="stat"><strong>5.2K</strong>Loves</div>
-      <div class="stat"><strong>4.3K</strong>Favourites</div>
-      <div class="stat"><strong>570</strong>Followers</div>
+<div class="page">
+  <header>
+    <label for="dark-switch" class="theme-toggle">
+      <span class="dark-label">🌙 Dark Mode</span>
+      <span class="light-label">☀️ Light Mode</span>
+    </label>
+    <h1><span>SuperScratcher13</span> | Official Website</h1>
+    <p class="tagline">Scratch coder &amp; Game Maker</p>
+    <div class="header-btns">
+      <a href="//scratch.mit.edu/users/-SuperScratcher13-/" target="_blank" rel="noopener noreferrer" class="btn">Follow -SuperScratcher13- on Scratch</a>
+      <a href="//scratch.mit.edu/users/-SuperScratcher14-/" target="_blank" rel="noopener noreferrer" class="btn-alt">View Aesthetic Account: -SuperScratcher14-</a>
     </div>
-  </section>
+  </header>
 
-  <section class="featured-banner">
-    <span class="featured-date">October 29, 2026</span>
-    <span class="featured-tag">⭐️ FEATURED! ⭐️</span>
-  </section>
+  <main>
+    <section class="card">
+      <h2>About Me</h2>
+      <p>Hi! I'm <strong>-SuperScratcher13-</strong>. This is my official website.</p>
+      <div class="stats">
+        <div class="stat"><strong>208K</strong>Views</div>
+        <div class="stat"><strong>5.2K</strong>Loves</div>
+        <div class="stat"><strong>4.3K</strong>Favourites</div>
+        <div class="stat"><strong>570</strong>Followers</div>
+      </div>
+    </section>
 
-  <section class="card">
-    <h2>My Best Games</h2>
-    <div class="games">
-      <div class="game">
-        <a href="#" data-p="/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-          <img src="1388867402_144x108.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1388867402_144x108';}" alt="GridWord">
-        </a>
-        <div class="game-body">
-          <h3>GridWord - Daily Word Puzzle Game</h3>
-          <a href="#" data-p="/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
+    <section class="featured-banner">
+      <span class="featured-date">October 29, 2026</span>
+      <span class="featured-tag">⭐️ FEATURED! ⭐️</span>
+    </section>
+
+    <section class="card">
+      <h2>My Best Games</h2>
+      <div class="games">
+        <div class="game">
+          <a href="//scratch.mit.edu/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="thumb-box">
+            <img src="1388867402_144x108.png" alt="GridWord">
+          </a>
+          <div class="game-body">
+            <h3>GridWord - Daily Word Puzzle Game</h3>
+            <a href="//scratch.mit.edu/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
+          </div>
+        </div>
+
+        <div class="game">
+          <a href="//scratch.mit.edu/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="thumb-box">
+            <img src="1378589154_144x108.png" alt="Squares">
+          </a>
+          <div class="game-body">
+            <h3>Squares</h3>
+            <a href="//scratch.mit.edu/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
+          </div>
+        </div>
+
+        <div class="game">
+          <a href="//scratch.mit.edu/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="thumb-box">
+            <img src="1366357023_144x108.png" alt="Boxed In">
+          </a>
+          <div class="game-body">
+            <h3>Boxed In!</h3>
+            <a href="//scratch.mit.edu/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
+          </div>
         </div>
       </div>
+    </section>
+  </main>
 
-      <div class="game">
-        <a href="#" data-p="/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-          <img src="1378589154_144x108.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1378589154_144x108';}" alt="Squares">
-        </a>
-        <div class="game-body">
-          <h3>Squares</h3>
-          <a href="#" data-p="/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
-        </div>
-      </div>
+  <footer>&copy; 2026 -SuperScratcher13- &bull; Official Website</footer>
+</div>
 
-      <div class="game">
-        <a href="#" data-p="/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-          <img src="1366357023_144x108.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1366357023_144x108';}" alt="Boxed In">
-        </a>
-        <div class="game-body">
-          <h3>Boxed In!</h3>
-          <a href="#" data-p="/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="play">Open on Scratch &rarr;</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>&copy; 2026 -SuperScratcher13- &bull; Official Website</footer>
-
-<script>
-  // Protected Scratch Link Builder
-  var host = ['https://', 's', 'c', 'r', 'a', 't', 'c', 'h', '.mit.edu'].join('');
-Use code with caution.
-document.querySelectorAll('a[data-p]').forEach(function(a) {
-a.href = host + a.getAttribute('data-p');
-});
-// Dark Mode Toggle
-const themeBtn = document.getElementById('theme-btn');
-if (localStorage.getItem('ss13-theme') === 'dark') {
-document.body.classList.add('dark');
-themeBtn.textContent = '☀️ Light Mode';
-}
-themeBtn.addEventListener('click', () => {
-document.body.classList.toggle('dark');
-const isDark = document.body.classList.contains('dark');
-themeBtn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
-localStorage.setItem('ss13-theme', isDark ? 'dark' : 'light');
-});
-// Mouse Trail & Click Burst
-const colors = ['#ff8c1a', '#ffb84d', '#e67300', '#ffd6ad'];
-let lastTrail = 0;
-document.addEventListener('mousemove', (e) => {
-const now = Date.now();
-if (now - lastTrail < 22) return;
-lastTrail = now;
-const dot = document.createElement('span');
-dot.className = 'trail-dot';
-dot.style.left = e.clientX + 'px';
-dot.style.top = e.clientY + 'px';
-dot.style.background = colors[Math.floor(Math.random() * colors.length)];
-document.body.appendChild(dot);
-setTimeout(() => dot.remove(), 550);
-});
-document.addEventListener('click', (e) => {
-const ring = document.createElement('span');
-ring.className = 'click-ring';
-ring.style.left = e.clientX + 'px';
-ring.style.top = e.clientY + 'px';
-document.body.appendChild(ring);
-setTimeout(() => ring.remove(), 500);
-for (let i = 0; i < 8; i++) {
-const p = document.createElement('span');
-p.className = 'click-particle';
-const angle = (Math.PI * 2 * i) / 8;
-const dist = 26 + Math.random() * 14;
-p.style.left = e.clientX + 'px';
-p.style.top = e.clientY + 'px';
-p.style.background = colors[i % colors.length];
-p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
-p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-document.body.appendChild(p);
-setTimeout(() => p.remove(), 550);
-}
-});
+</body>
+</html>
