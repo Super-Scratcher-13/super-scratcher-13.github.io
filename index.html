@@ -18,7 +18,12 @@
   .btn-alt:hover { background: #fff0e0; }
   main { max-width: 940px; margin: 2rem auto; padding: 0 1.5rem; }
   .card { background: #fff; border: 2px solid #ffd6ad; border-radius: 16px; padding: 1.8rem; margin-bottom: 2rem; }
-  h2 { font-size: 1.5rem; margin-bottom: 1rem; border-left: 5px solid #ff8c1a; padding-left: 0.75rem; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; }
+  h2 { font-size: 1.5rem; border-left: 5px solid #ff8c1a; padding-left: 0.75rem; }
+  .live-badge { font-size: 0.82rem; font-weight: 600; color: #6b7280; background: #fff0e0; border: 1px solid #ffd6ad; padding: 0.25rem 0.65rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+  .dot.ok { background: #10b981; }
+  .dot.err { background: #ef4444; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
   .stat { background: #fff0e0; border: 1px solid #ffd6ad; border-radius: 12px; padding: 0.9rem; text-align: center; }
   .stat strong { display: block; font-size: 1.5rem; color: #e67300; }
@@ -45,7 +50,10 @@
 
 <main>
   <section class="card">
-    <h2>About Me</h2>
+    <div class="section-head">
+      <h2>About Me</h2>
+      <span class="live-badge"><span class="dot" id="live-dot"></span><span id="live-text">Updating...</span></span>
+    </div>
     <p>Hi! I'm <strong>-SuperScratcher13-</strong>. This is my official website.</p>
     <div class="stats">
       <div class="stat"><strong id="stat-views">208K</strong>Views</div>
@@ -60,7 +68,7 @@
     <div class="games">
       <div class="game">
         <a href="#" data-p="/projects/1388867402/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-          <img src="1388867402_144x108.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1388867402_144x108';}" alt="GridWord">
+          <img src="https://mit.edu" alt="GridWord">
         </a>
         <div class="game-body">
           <h3>GridWord - Daily Word Puzzle Game</h3>
@@ -70,7 +78,7 @@
 
       <div class="game">
         <a href="#" data-p="/projects/1378589154/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-          <img src="1378589154_144x108.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1378589154_144x108';}" alt="Squares">
+          <img src="https://mit.edu" alt="Squares">
         </a>
         <div class="game-body">
           <h3>Squares</h3>
@@ -80,7 +88,7 @@
 
       <div class="game">
         <a href="#" data-p="/projects/1366357023/" target="_blank" rel="noopener noreferrer" class="thumb-box">
-          <img src="1366357023_144x108.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='1366357023_144x108';}" alt="Boxed In">
+          <img src="https://mit.edu" alt="Boxed In">
         </a>
         <div class="game-body">
           <h3>Boxed In!</h3>
@@ -100,7 +108,7 @@
   });
 
   const USERNAME = '-SuperScratcher13-';
-  const PROXY = 'https://turbowarp.org';
+  const SCRATCH_API = 'https://api.scratch.mit.edu';
 
   function formatStat(num) {
     if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
@@ -108,48 +116,72 @@
     return num.toString();
   }
 
+  async function fetchScratchJSON(endpoint) {
+    const target = `${SCRATCH_API}${endpoint}`;
+    const proxies = [
+      (url) => `https://corsproxy.io{encodeURIComponent(url)}`,
+      (url) => `https://allorigins.win{encodeURIComponent(url)}`
+    ];
+
+    for (const makeProxy of proxies) {
+      try {
+        const res = await fetch(makeProxy(target));
+        if (res.ok) return await res.json();
+      } catch (e) {
+        // Try next proxy
+      }
+    }
+    throw new Error('All CORS proxies failed for ' + endpoint);
+  }
+
   async function updateStats() {
+    const dot = document.getElementById('live-dot');
+    const text = document.getElementById('live-text');
+    dot.className = 'dot';
+    text.textContent = 'Updating...';
+
     try {
       let views = 0, loves = 0, favorites = 0, offset = 0;
       while (true) {
-        const res = await fetch(`${PROXY}/users/${USERNAME}/projects?limit=40&offset=${offset}`);
-        if (!res.ok) break;
-        const projects = await res.json();
+        const projects = await fetchScratchJSON(`/users/${USERNAME}/projects?limit=40&offset=${offset}`);
+        if (!Array.isArray(projects)) break;
         for (const p of projects) {
-          views += p.stats.views || 0;
-          loves += p.stats.loves || 0;
-          favorites += p.stats.favorites || 0;
+          views += (p.stats && p.stats.views) || 0;
+          loves += (p.stats && p.stats.loves) || 0;
+          favorites += (p.stats && p.stats.favorites) || 0;
+        }
+        if (views > 0) {
+          document.getElementById('stat-views').textContent = formatStat(views);
+          document.getElementById('stat-loves').textContent = formatStat(loves);
+          document.getElementById('stat-favorites').textContent = formatStat(favorites);
         }
         if (projects.length < 40) break;
         offset += 40;
       }
 
-      if (views > 0) {
-        document.getElementById('stat-views').textContent = formatStat(views);
-        document.getElementById('stat-loves').textContent = formatStat(loves);
-        document.getElementById('stat-favorites').textContent = formatStat(favorites);
-      }
-
       let followers = 0, fOffset = 0;
       while (true) {
-        const res = await fetch(`${PROXY}/users/${USERNAME}/followers?limit=40&offset=${fOffset}`);
-        if (!res.ok) break;
-        const list = await res.json();
+        const list = await fetchScratchJSON(`/users/${USERNAME}/followers?limit=40&offset=${fOffset}`);
+        if (!Array.isArray(list)) break;
         followers += list.length;
+        if (followers > 0) {
+          document.getElementById('stat-followers').textContent = formatStat(followers);
+        }
         if (list.length < 40) break;
         fOffset += 40;
       }
 
-      if (followers > 0) {
-        document.getElementById('stat-followers').textContent = formatStat(followers);
-      }
+      dot.className = 'dot ok';
+      text.textContent = 'Live Stats';
     } catch (err) {
       console.error('Could not load live Scratch stats:', err);
+      dot.className = 'dot err';
+      text.textContent = 'Offline (Cached)';
     }
   }
 
   updateStats();
-  setInterval(updateStats, 60000);
+  setInterval(updateStats, 120000);
 </script>
 
 </body>
